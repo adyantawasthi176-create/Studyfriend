@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b59">
+<title>StudyGUIDE - ICSE Learning Platform</title>
+<style>
+:root{--blue:#193b80;--light:#eef3ff;--ink:#182747;--muted:#64748b;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:var(--ink);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:linear-gradient(120deg,#122957,#315db1);color:white;padding:20px max(18px,calc((100% - 1100px)/2))}
+.brand{font-size:26px;font-weight:800}
+.tagline{font-size:13px;color:#dbeafe;margin-top:6px}
+nav{background:white;display:flex;gap:8px;padding:12px max(12px,calc((100% - 1100px)/2));overflow:auto;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0000000c}
+nav button{white-space:nowrap;border:0;border-radius:9px;background:#eef2ff;color:#193b80;padding:11px 15px;font-weight:bold}
+nav button.active{background:#193b80;color:white}
+main{max-width:1100px;margin:auto;padding:20px}
+.hero{padding:27px;border-radius:18px;color:white;background:linear-gradient(120deg,#193b80,#547de0)}
+.hero h1{font-size:28px;margin:0 0 10px}
+.hero p{line-height:1.6;color:#e5edff}
+.section{margin:25px 0}
+.section h2{font-size:21px}
+.muted{color:var(--muted);font-size:14px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.card{background:white;padding:18px;border:1px solid #e5eaf4;border-radius:15px;box-shadow:0 3px 12px #142b5910}
+.click{cursor:pointer;transition:.15s}
+.click:active{transform:scale(.98)}
+.card .emoji{font-size:30px}
+.card h3{font-size:16px;margin:10px 0 5px}
+.card p{font-size:13px;color:var(--muted);margin:0}
+.panel{background:white;border:1px solid #e5eaf4;padding:20px;border-radius:15px;margin:18px 0;line-height:1.65}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.field{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;background:white;margin:6px 0 13px}
+textarea.field{min-height:120px;resize:vertical}
+.primary{background:#193b80;color:white;border:0;padding:12px 17px;border-radius:9px;font-weight:bold}
+.secondary{background:#eaf0ff;color:#193b80;border:0;padding:11px 15px;border-radius:9px;font-weight:bold}
+.danger{background:#fff0f0;color:#a12a2a;border:0;padding:10px;border-radius:8px}
+.chip{display:inline-block;background:#eaf0ff;color:#193b80;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.item{background:white;border:1px solid #e5eaf4;padding:15px;border-radius:11px;margin:10px 0}
+.item h3{margin:0 0 7px;font-size:16px}
+.answer{display:block;width:100%;text-align:left;background:#f3f6fc;border:1px solid #e1e7f2;padding:12px;margin:8px 0;border-radius:9px}
+.answer.selected{border:2px solid #315db1;background:#eaf0ff}
+.answer.correct{background:#e3f8e9;border-color:#299d52}
+.answer.wrong{background:#fff0f0;border-color:#d64c4c}
+.stat{font-size:25px;font-weight:bold;color:#193b80}
+footer{text-align:center;padding:28px;color:#718096;font-size:13px}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid #e8edf5;margin:18px 0}
+@media(max-width:600px){main{padding:14px}.hero{padding:21px}.hero h1{font-size:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">📚 StudyGUIDE</div>
+ <div class="tagline">Your complete ICSE learning companion</div>
+</header>
+
+<nav id="nav">
+ <button class="active" onclick="go('home',this)">Home</button>
+ <button onclick="go('classes',this)">Classes</button>
+ <button onclick="go('bookmarks',this)">Bookmarks</button>
+ <button onclick="go('progress',this)">My Progress</button>
+ <button onclick="go('editor',this)">Content Editor</button>
+</nav>
+
+<main>
+<div id="app"></div>
+</main>
+
+<footer>
+ © 2026 StudyGUIDE · Learn · Practice · Succeed
+<br>Made for students, free of cost.
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const subjectSets={
+primary:[
+["📖","English"],["🔤","Second Language"],
+["➗","Mathematics"],["🌱","Environmental Studies"],
+["💻","Computer Studies"],["🎨","Art"]
+],
+middle:[
+["📖","English"],["🔤","Second Language"],
+["➗","Mathematics"],["🔬","Science"],
+["🏛️","History & Civics"],["🌍","Geography"],
+["💻","Computer Studies"]
+],
+secondary:[
+["📖","English"],["🔤","Second Language"],
+["➗","Mathematics"],["⚡","Physics"],
+["🧪","Chemistry"],["🧬","Biology"],
+["🏛️","History & Civics"],["🌍","Geography"],
+["💻","Computer Applications"]
+],
+senior:[
+["📖","English"],["➗","Mathematics"],
+["⚡","Physics"],["🧪","Chemistry"],
+["🧬","Biology"],["💹","Accounts"],
+["📊","Economics"],["🏛️","History"],
+["🌍","Geography"],["💻","Computer Science"],
+["📈","Business Studies"],["🧠","Psychology"],
+["🎨","Art"]
+]
+};
+
+let selectedClass=10;
+let selectedSubject="Computer Applications";
+let currentQuiz=null;
+let quizIndex=0;
+let quizScore=0;
+let quizAnswers=[];
+let quizTimer=null;
+let timeLeft=0;
+
+let db=JSON.parse(localStorage.getItem("studyguide_data")||"{}");
+let progress=JSON.parse(localStorage.getItem("studyguide_progress")||"{}");
+let bookmarks=JSON.parse(localStorage.getItem("studyguide_bookmarks")||"[]");
+
+function save(){
+ localStorage.setItem("studyguide_data",JSON.stringify(db));
+ localStorage.setItem("studyguide_progress",JSON.stringify(progress));
+ localStorage.setItem("studyguide_bookmarks",JSON.stringify(bookmarks));
+}
+
+function key(c,s){return c+"|"+s}
+function records(c,s){return db[key(c,s)]||[]}
+function allSubjects(c){
+ return c<=5?subjectSets.primary:c<=8?subjectSets.middle:c<=10?subjectSets.secondary:subjectSets.senior;
+}
+
+function page(html){
+ $("app").innerHTML=html;
+ window.scrollTo(0,0);
+}
+
+function go(where,btn){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ if(where==="home")home();
+ if(where==="classes")classes();
+ if(where==="bookmarks")showBookmarks();
+ if(where==="progress")showProgress();
+ if(where==="editor")editor();
+}
+
+function home(){
+ page(`
+ <div class="hero">
+ <span class="chip">ICSE CLASSES 1–12</span>
+ <h1>Learn. Practice. Succeed.</h1>
+ <p>Explore your subjects, study chapter-wise, practise questions and prepare for examinations.</p>
+ <button class="secondary" onclick="classes()">Explore classes →</button>
+ </div>
+ <div class="section">
+ <h2>🎓 Select your class</h2>
+ <div class="grid">
+ ${Array.from({length:12},(_,i)=>`
+ <div class="card click" onclick="openClass(${i+1})">
+ <div class="emoji">📚</div>
+ <h3>Class ${i+1}</h3>
+ <p>Explore learning materials</p>
+ </div>`).join("")}
+ </div>
+ </div>
+ <div class="section">
+ <h2>✨ Your learning tools</h2>
+ <div class="grid">
+ <div class="card"><div class="emoji">📖</div><h3>Study Notes</h3><p>Chapter-wise notes</p></div>
+ <div class="card"><div class="emoji">❓</div><h3>Quizzes</h3><p>Test your knowledge</p></div>
+ <div class="card"><div class="emoji">📝</div><h3>Practice Tests</h3><p>Prepare for exams</p></div>
+ <div class="card"><div class="emoji">⭐</div><h3>Bookmarks</h3><p>Save useful chapters</p></div>
+ </div>
+ </div>
+ `);
+}
+
+function classes(){
+ page(`<h2>All ICSE Classes</h2><p class="muted">Choose your class to explore its subjects.</p>
+ <div class="grid">${Array.from({length:12},(_,i)=>`
+ <div class="card click" onclick="openClass(${i+1})">
+ <div class="emoji">🎓</div><h3>Class ${i+1}</h3>
+ <p>Open subjects →</p></div>`).join("")}</div>`);
+}
+
+function openClass(c){
+ selectedClass=c;
+ page(`<button class="secondary" onclick="classes()">← Classes</button>
+ <h2>ICSE Class ${c}</h2>
+ <p class="muted">Choose a subject to open its learning centre.</p>
+ <div class="grid">${allSubjects(c).map(s=>`
+ <div class="card click" onclick="openSubject('${s[1]}')">
+ <div class="emoji">${s[0]}</div><h3>${s[1]}</h3>
+ <p>${records(c,s[1]).length} chapters available</p>
+ </div>`).join("")}</div>`);
+}
+
+function openSubject(s){
+ selectedSubject=s;
+ const list=records(selectedClass,s);
+ page(`<button class="secondary" onclick="openClass(${selectedClass})">← Subjects</button>
+ <h2>${s}</h2>
+ <span class="chip">ICSE Class ${selectedClass}</span>
+ <p class="muted">Choose a chapter to read notes and attempt its quiz.</p>
+ ${list.length?list.map((ch,i)=>`
+ <div class="item">
+ <h3>📘 ${escapeHTML(ch.title)}</h3>
+ <p class="muted">${escapeHTML(ch.description||"Study chapter notes and questions.")}</p>
+ <div class="row">
+ <button class="primary" onclick="readChapter(${i})">Read Notes</button>
+ <button class="secondary" onclick="startQuiz(${i})">Take Quiz</button>
+ <button class="secondary" onclick="bookmark(${i})">☆ Save</button>
+ </div>
+ </div>`).join(""):`<div class="panel"><h3>No chapters added yet</h3><p>Use Content Editor to add verified chapter notes and questions for this subject.</p><button class="primary" onclick="go('editor')">Open Content Editor</button></div>`}
+ `);
+}
+
+function escapeHTML(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function readChapter(i){
+ const ch=records(selectedClass,selectedSubject)[i];
+ if(!ch)return;
+ page(`<button class="secondary" onclick="openSubject('${selectedSubject}')">← Chapters</button>
+ <div class="panel">
+ <span class="chip">CLASS ${selectedClass} · ${escapeHTML(selectedSubject)}</span>
+ <h2>${escapeHTML(ch.title)}</h2>
+ <div style="white-space:pre-wrap">${escapeHTML(ch.notes)}</div>
+ </div>
+ <button class="secondary" onclick="bookmark(${i})">☆ Bookmark</button>
+ <button class="primary" onclick="startQuiz(${i})">Attempt Quiz →</button>`);
+}
+
+function bookmark(i){
+ const id=key(selectedClass,selectedSubject)+"|"+i;
+ if(bookmarks.includes(id))bookmarks=bookmarks.filter(x=>x!==id);
+ else bookmarks.push(id);
+ save();
+ alert("Bookmark updated!");
+}
+
+function showBookmarks(){
+ page(`<h2>⭐ My Bookmarks</h2>
+ ${bookmarks.length?bookmarks.map(id=>{
+ const p=id.split("|"),c=p[0],s=p[1],i=Number(p[2]);
+ const ch=records(Number(c),s)[i];
+ return ch?`<div class="item"><h3>${escapeHTML(ch.title)}</h3><p>Class ${c} · ${escapeHTML(s)}</p>
+ <button class="primary" onclick="selectedClass=${c};selectedSubject='${s}';readChapter(${i})">Open</button>
+ <button class="danger" onclick="bookmarks=bookmarks.filter(x=>x!=='${id}');save();showBookmarks()">Remove</button></div>`:"";
+ }).join(""):"<p class='muted'>You have not saved any chapters yet.</p>"}`);
+}
+
+function showProgress(){
+ const scores=Object.values(progress);
+ const total=scores.reduce((a,b)=>a+b.attempts,0);
+ const correct=scores.reduce((a,b)=>a+b.correct,0);
+ page(`<h2>📊 My Progress</h2>
+ <div class="grid">
+ <div class="card"><div class="stat">${total}</div><p>Quiz attempts</p></div>
+ <div class="card"><div class="stat">${correct}</div><p>Correct answers</p></div>
+ <div class="card"><div class="stat">${scores.length}</div><p>Quiz records</p></div>
+ </div>
+ <div class="panel"><h3>Keep learning!</h3>
+ <p class="muted">Your quiz progress is saved in this browser on this device.</p></div>`);
+}
+
+function editor(){
+ page(`<h2>🛠 Content Editor</h2>
+ <div class="panel">
+ <h3>Add a chapter</h3>
+ <p class="muted">Add your own verified ICSE study material. Changes are stored in this browser.</p>
+ <label>Class</label>
+ <select id="editClass" class="field">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===selectedClass?"selected":""}>Class ${i+1}</option>`).join("")}</select>
+ <label>Subject</label>
+ <select id="editSubject" class="field"></select>
+ <label>Chapter title</label>
+ <input id="chapterTitle" class="field" placeholder="Enter chapter name">
+ <label>Chapter description</label>
+ <input id="chapterDesc" class="field" placeholder="Short chapter description">
+ <label>Study notes</label>
+ <textarea id="chapterNotes" class="field" placeholder="Enter notes, definitions, explanations and examples..."></textarea>
+ <hr>
+ <h3>Quiz questions</h3>
+ <p class="muted">Add multiple-choice questions to this chapter.</p>
+ <div id="questions"></div>
+ <button class="secondary" onclick="addQuestion()">+ Add MCQ</button>
+ <hr>
+ <button class="primary" onclick="saveChapter()">Save Chapter</button>
+ </div>
+ <div class="panel"><h3>⚠️ Content management</h3>
+ <p class="muted">This editor is intended for initial content entry. It has no login or cloud database. Anyone who can open the editor on this device can add content. Browser data does not automatically synchronize across students' devices.</p>
+ </div>`);
+ updateEditSubjects();
+}
+
+function updateEditSubjects(){
+ const c=Number($("editClass").value);
+ $("editSubject").innerHTML=allSubjects(c).map(s=>`<option>${s[1]}</option>`).join("");
+}
+document.addEventListener("change",e=>{
+ if(e.target.id==="editClass")updateEditSubjects();
+});
+
+let draftQuestions=[];
+
+function addQuestion(){
+ draftQuestions.push({question:"",options:["","","",""],answer:0});
+ drawQuestions();
+}
+
+function drawQuestions(){
+ $("questions").innerHTML=draftQuestions.map((q,i)=>`
+ <div class="item">
+ <label>Question ${i+1}</label>
+ <input class="field" placeholder="Enter question" value="${escapeHTML(q.question)}" oninput="draftQuestions[${i}].question=this.value">
+ ${q.options.map((o,j)=>`<input class="field" placeholder="Option ${j+1}" value="${escapeHTML(o)}" oninput="draftQuestions[${i}].options[${j}]=this.value">`).join("")}
+ <label>Correct option</label>
+ <select class="field" onchange="draftQuestions[${i}].answer=Number(this.value)">
+ ${q.options.map((o,j)=>`<option value="${j}" ${q.answer===j?"selected":""}>Option ${j+1}</option>`).join("")}
+ </select>
+ <button class="danger" onclick="draftQuestions.splice(${i},1);drawQuestions()">Remove question</button>
+ </div>`).join("");
+}
+
+function saveChapter(){
+ const c=Number($("editClass").value);
+ const s=$("editSubject").value;
+ const title=$("chapterTitle").value.trim();
+ const notes=$("chapterNotes").value.trim();
+ if(!title||!notes){alert("Please enter the chapter title and notes.");return}
+ const questions=draftQuestions.filter(q=>q.question.trim()&&q.options.every(o=>o.trim()));
+ const k=key(c,s);
+ if(!db[k])db[k]=[];
+ db[k].push({
+ title,
+ description:$("chapterDesc").value,
+ notes,
+ questions
+ });
+ save();
+ draftQuestions=[];
+ alert("Chapter saved successfully!");
+ selectedClass=c;
+ selectedSubject=s;
+ openSubject(s);
+}
+
+function startQuiz(i){
+ const ch=records(selectedClass,selectedSubject)[i];
+ if(!ch||!ch.questions||!ch.questions.length){
+ alert("No quiz questions have been added to this chapter yet.");
+ return;
+ }
+ currentQuiz={chapter:ch,questions:ch.questions};
+ quizIndex=0;quizScore=0;quizAnswers=[];
+ timeLeft=currentQuiz.questions.length*60;
+ showQuestion();
+}
+
+function showQuestion(){
+ clearInterval(quizTimer);
+ const q=currentQuiz.questions[quizIndex];
+ page(`<button class="secondary" onclick="openSubject(selectedSubject)">Exit Quiz</button>
+ <div class="panel">
+ <span class="chip">QUESTION ${quizIndex+1} OF ${currentQuiz.questions.length}</span>
+ <h2>${escapeHTML(currentQuiz.chapter.title)}</h2>
+ <p>⏱ Time remaining: <strong id="timer">${timeLeft}</strong> seconds</p>
+ <hr>
+ <h3>${escapeHTML(q.question)}</h3>
+ <div id="options">${q.options.map((o,j)=>`
+ <button class="answer" onclick="chooseAnswer(${j},this)">${String.fromCharCode(65+j)}. ${escapeHTML(o)}</button>`).join("")}</div>
+ <p id="feedback" class="muted"></p>
+ <button class="primary" id="next" disabled onclick="nextQuestion()">Next question →</button>
+ </div>`);
+ quizTimer=setInterval(()=>{
+ timeLeft--;
+ const el=$("timer");
+ if(el)el.textContent=timeLeft;
+ if(timeLeft<=0)finishQuiz();
+ },1000);
+}
+
+function chooseAnswer(j,button){
+ if(quizAnswers[quizIndex]!==undefined)return;
+ quizAnswers[quizIndex]=j;
+ const q=currentQuiz.questions[quizIndex];
+ const buttons=document.querySelectorAll(".answer");
+ buttons.forEach((b,i)=>{
+ b.disabled=true;
+ if(i===q.answer)b.classList.add("correct");
+ });
+ if(j===q.answer){
+ quizScore++;
+ $("feedback").textContent="Correct! Well done.";
+ }else{
+ button.classList.add("wrong");
+ $("feedback").textContent="Incorrect. The correct answer is "+q.options[q.answer]+".";
+ }
+ $("next").disabled=false;
+}
+
+function nextQuestion(){
+ if(quizAnswers[quizIndex]===undefined){
+ alert("Please choose an answer first.");return;
+ }
+ quizIndex++;
+ if(quizIndex>=currentQuiz.questions.length)finishQuiz();
+ else showQuestion();
+}
+
+function finishQuiz(){
+ clearInterval(quizTimer);
+ if(!currentQuiz)return;
+ const total=currentQuiz.questions.length;
+ const score=quizScore;
+ const id=key(selectedClass,selectedSubject)+"|"+currentQuiz.chapter.title;
+ if(!progress[id])progress[id]={attempts:0,correct:0};
+ progress[id].attempts++;
+ progress[id].correct+=score;
+ save();
+ currentQuiz=null;
+ page(`<div class="panel" style="text-align:center">
+ <div style="font-size:50px">🏆</div>
+ <h2>Quiz completed!</h2>
+ <div class="stat">${score}/${total}</div>
+ <p>Your score: ${Math.round(score/total*100)}%</p>
+ <p class="muted">Your progress has been saved on this device.</p>
+ <button class="primary" onclick="openSubject(selectedSubject)">Back to chapters</button>
+ <button class="secondary" onclick="showProgress()">View progress</button>
+ </div>`);
+}
+
+home();
+</script>
+</body>
+</html>
